@@ -26,7 +26,27 @@ class IncidentCsvRepository:
 
     def load(self, path: str | Path) -> list[Incident]:
         """Devuelve una lista de ``Incident`` a partir de un CSV UTF-8."""
-        raise NotImplementedError("TODO: completar IncidentCsvRepository.load")
+        # Defino la lista vacía aquí para que se pueda devolver aunque el CSV esté vacío.
+        incidencias = []
+
+        #leo el csv, creo objetos del tipo Incident y los voy añadiendo en la lista que devuelve la funión.
+
+        with open(path, mode="r", encoding="utf-8",newline="") as f:
+            regristro = csv.DictReader(f)
+
+            for fila in regristro:
+              amount_eur = float(fila["amount_eur"])
+              urgent= _as_bool(fila["urgent"])
+
+              Incidencia = Incident(
+                  fila["incident_id"],
+                  fila["description"],
+                  amount_eur,
+                  urgent)
+              incidencias.append(Incidencia)
+
+        #Devuelvo la lista de incidencias
+        return incidencias
 
 
 class TrainingCsvRepository:
