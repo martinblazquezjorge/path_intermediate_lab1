@@ -9,6 +9,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 from typing import Protocol
+from unicodedata import category
 
 from .domain import Incident, Prediction
 
@@ -26,8 +27,13 @@ class PriorityPolicy:
         """Calcula prioridad usando solo urgencia e importe sintético."""
         # La urgencia prevalece aunque el importe sea bajo. Un importe igual o
         # superior a 10 000 también requiere atención prioritaria en el Lab.
-        raise NotImplementedError("TODO: completar PriorityPolicy.calculate")
 
+        if incident.urgent or incident.amount_eur >= 10_000:
+            return "HIGH"
+        elif incident.amount_eur >= 1_000:
+            return "MEDIUM"
+        else:
+            return "LOW"
 
 class IncidentClassificationService:
     """Orquesta la clasificación de una o varias incidencias."""
@@ -42,7 +48,14 @@ class IncidentClassificationService:
         """Construye una predicción trazable para una incidencia."""
         # Categoría y prioridad son dimensiones distintas: el modelo interpreta
         # el texto; la política aplica reglas operativas visibles.
-        raise NotImplementedError("TODO: completar IncidentClassificationService.classify")
+
+        category = self.classifier.predict(incident.description)[0]
+        confidence = self.classifier.predict(incident.description)[1]
+        priority= self.priority_policy.calculate(incident)
+        explanation = f"Clasificado como {category} con {confidence:.2f} de confianza y prioridad {priority}"
+
+        return Prediction(incident.incident_id, category, confidence, priority, explanation)
+
 
     def classify_all(self, incidents: list[Incident]) -> list[Prediction]:
         """Aplica el mismo caso de uso a todas las incidencias, en orden."""

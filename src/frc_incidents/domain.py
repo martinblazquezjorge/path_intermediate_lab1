@@ -28,10 +28,15 @@ class Incident:
 
     def __post_init__(self) -> None:
         """Comprueba las reglas que siempre deben cumplir las incidencias."""
-        # ``strip`` elimina espacios: un identificador formado solo por espacios
+         # ``strip`` elimina espacios: un identificador formado solo por espacios
         # también se considera vacío.
-        raise NotImplementedError("TODO: completar Incident.__post_init__")
 
+        if not self.incident_id.strip():
+            raise DomainValidationError("incident_id no puede estar vacío")
+        elif len(self.description) < 10:
+            raise DomainValidationError("Descripcion tiene que tener al menos 10 caracteres")
+        elif self.amount_eur < 0:
+            raise DomainValidationError("amount_eur no puede ser negativo")
 
 @dataclass(frozen=True)
 class Prediction:
@@ -44,5 +49,9 @@ class Prediction:
     explanation: str
 
     def __post_init__(self) -> None:
+        
         """Evita probabilidades y prioridades fuera del contrato."""
-        raise NotImplementedError("TODO: completar Prediction.__post_init__")
+        if self.confidence < 0 or self.confidence > 1:
+            raise DomainValidationError("confidence debe estar entre 0 y 1")
+        elif self.priority not in ("LOW","MEDIUM","HIGH"):
+            raise DomainValidationError("priority debe ser LOW, MEDIUM o HIGH")
